@@ -2,7 +2,6 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from os import getenv
 from typing import Any, Dict, Iterator, List, Optional, Type, Union
-from uuid import uuid4
 
 import httpx
 from pydantic import BaseModel
@@ -994,8 +993,9 @@ class OpenAIChat(Model):
                             audio_transcript = choice_delta.audio.transcript
 
                         # Only create Audio object if there's actual content
+                        audio: Optional[Audio] = None
                         if audio_data is not None:
-                            model_response.audio = Audio(
+                            audio = Audio(
                                 id=audio_id,
                                 content=audio_data,
                                 expires_at=audio_expires_at,
@@ -1004,15 +1004,20 @@ class OpenAIChat(Model):
                                 mime_type="pcm16",
                             )
                         # If no content but there's transcript/metadata, create minimal Audio object
-                        elif audio_transcript is not None or audio_id is not None:
-                            model_response.audio = Audio(
-                                id=audio_id or str(uuid4()),
+                        elif audio_transcript is not None or audio_id is not None or audio_expires_at is not None:
+                            audio = Audio(
+                                id=audio_id,
                                 content=b"",
                                 expires_at=audio_expires_at,
                                 transcript=audio_transcript,
                                 sample_rate=24000,
                                 mime_type="pcm16",
                             )
+                        if audio is not None:
+                            # Keep a missing delta id as None so it does not replace the provider audio id
+                            # with the local UUID the Audio validator assigns.
+                            audio.id = audio_id
+                            model_response.audio = audio
                     except Exception as e:
                         log_warning(f"Error processing audio: {str(e)}")
 
