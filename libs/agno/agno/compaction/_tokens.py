@@ -75,10 +75,15 @@ async def acount_request(
 
 def _as_count(counted: Any) -> Optional[int]:
     try:
-        return int(counted)
+        if isinstance(counted, bool):
+            raise ValueError("bool is not a token count")
+        count = int(counted)
+        if count < 0:
+            raise ValueError("token count cannot be negative")
     except (TypeError, ValueError) as e:
         log_warning(f"Compaction: token_counter returned {counted!r}, using the local estimate instead: {e}")
         return None
+    return count
 
 
 def is_async_callable(obj: Any) -> bool:

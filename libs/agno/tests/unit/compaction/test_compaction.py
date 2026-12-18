@@ -1269,6 +1269,23 @@ def test_a_models_own_count_tokens_is_a_valid_counter():
     assert _estimated_context_tokens(agent, _transcript()) == 777
 
 
+@pytest.mark.parametrize("value, expected", [(True, None), (False, None), (-1, None), (0, 0), (42, 42)])
+def test_token_counter_rejects_bool_and_negative_counts(value, expected, caplog):
+    """bool is an int subclass and negatives are not counts; both must fall back to the local estimate."""
+    import asyncio
+
+    from agno.compaction._tokens import acount_request, count_request
+
+    def counter(messages, tools):
+        return value
+
+    with caplog.at_level(logging.WARNING, logger="agno"):
+        assert count_request(counter, _transcript()) == expected
+        assert asyncio.run(acount_request(counter, _transcript())) == expected
+    returned_warnings = [r for r in caplog.records if "token_counter returned" in r.message]
+    assert len(returned_warnings) == (2 if expected is None else 0)
+
+
 def test_async_runs_count_with_the_token_counter_off_the_event_loop():
     import asyncio
     import threading
