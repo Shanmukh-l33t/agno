@@ -12,6 +12,7 @@ from agno.media import File
 from agno.metrics import MessageMetrics
 from agno.models.base import Model
 from agno.models.message import Citations, Message, UrlCitation
+from agno.models.openai._errors import error_payload
 from agno.models.openai.types import ReasoningEffort, ReasoningSummary, ServiceTier, Verbosity
 from agno.models.response import ModelResponse
 from agno.run.agent import RunOutput
@@ -143,10 +144,7 @@ class OpenAIResponses(Model):
             return False
         if exc.status_code != 400:
             return False
-        try:
-            error_body = exc.response.json().get("error", {})
-        except Exception:
-            error_body = {}
+        error_body = error_payload(exc.response)
         detail = error_body.get("message", "") if isinstance(error_body, dict) else ""
         text = f"{detail} {exc.message}".lower()
         return "previous response" in text and "not found" in text
@@ -953,10 +951,7 @@ class OpenAIResponses(Model):
 
         except RateLimitError as exc:
             log_error(f"Rate limit error from OpenAI API: {exc}")
-            try:
-                error_message = exc.response.json().get("error", {})
-            except Exception:
-                error_message = exc.response.text
+            error_message = error_payload(exc.response)
             error_message = (
                 error_message.get("message", "Unknown model error")
                 if isinstance(error_message, dict)
@@ -973,10 +968,7 @@ class OpenAIResponses(Model):
             raise ModelProviderError(message=str(exc), model_name=self.name, model_id=self.id) from exc
         except APIStatusError as exc:
             log_error(f"API status error from OpenAI API: {exc}")
-            try:
-                error_body = exc.response.json().get("error", {})
-            except Exception:
-                error_body = exc.response.text
+            error_body = error_payload(exc.response)
             error_code = error_body.get("code") if isinstance(error_body, dict) else None
             error_message = (
                 error_body.get("message", "Unknown model error") if isinstance(error_body, dict) else error_body
@@ -1074,10 +1066,7 @@ class OpenAIResponses(Model):
 
         except RateLimitError as exc:
             log_error(f"Rate limit error from OpenAI API: {exc}")
-            try:
-                error_message = exc.response.json().get("error", {})
-            except Exception:
-                error_message = exc.response.text
+            error_message = error_payload(exc.response)
             error_message = (
                 error_message.get("message", "Unknown model error")
                 if isinstance(error_message, dict)
@@ -1094,10 +1083,7 @@ class OpenAIResponses(Model):
             raise ModelProviderError(message=str(exc), model_name=self.name, model_id=self.id) from exc
         except APIStatusError as exc:
             log_error(f"API status error from OpenAI API: {exc}")
-            try:
-                error_body = exc.response.json().get("error", {})
-            except Exception:
-                error_body = exc.response.text
+            error_body = error_payload(exc.response)
             error_code = error_body.get("code") if isinstance(error_body, dict) else None
             error_message = (
                 error_body.get("message", "Unknown model error") if isinstance(error_body, dict) else error_body
@@ -1183,10 +1169,7 @@ class OpenAIResponses(Model):
 
         except RateLimitError as exc:
             log_error(f"Rate limit error from OpenAI API: {exc}")
-            try:
-                error_message = exc.response.json().get("error", {})
-            except Exception:
-                error_message = exc.response.text
+            error_message = error_payload(exc.response)
             error_message = (
                 error_message.get("message", "Unknown model error")
                 if isinstance(error_message, dict)
@@ -1203,10 +1186,7 @@ class OpenAIResponses(Model):
             raise ModelProviderError(message=str(exc), model_name=self.name, model_id=self.id) from exc
         except APIStatusError as exc:
             log_error(f"API status error from OpenAI API: {exc}")
-            try:
-                error_body = exc.response.json().get("error", {})
-            except Exception:
-                error_body = exc.response.text
+            error_body = error_payload(exc.response)
             error_code = error_body.get("code") if isinstance(error_body, dict) else None
             error_message = (
                 error_body.get("message", "Unknown model error") if isinstance(error_body, dict) else error_body
@@ -1287,10 +1267,7 @@ class OpenAIResponses(Model):
 
         except RateLimitError as exc:
             log_error(f"Rate limit error from OpenAI API: {exc}")
-            try:
-                error_message = exc.response.json().get("error", {})
-            except Exception:
-                error_message = exc.response.text
+            error_message = error_payload(exc.response)
             error_message = (
                 error_message.get("message", "Unknown model error")
                 if isinstance(error_message, dict)
@@ -1307,10 +1284,7 @@ class OpenAIResponses(Model):
             raise ModelProviderError(message=str(exc), model_name=self.name, model_id=self.id) from exc
         except APIStatusError as exc:
             log_error(f"API status error from OpenAI API: {exc}")
-            try:
-                error_body = exc.response.json().get("error", {})
-            except Exception:
-                error_body = exc.response.text
+            error_body = error_payload(exc.response)
             error_code = error_body.get("code") if isinstance(error_body, dict) else None
             error_message = (
                 error_body.get("message", "Unknown model error") if isinstance(error_body, dict) else error_body

@@ -12,6 +12,7 @@ from agno.media import Audio
 from agno.metrics import MessageMetrics
 from agno.models.base import Model
 from agno.models.message import Citations, Message, UrlCitation
+from agno.models.openai._errors import error_payload
 from agno.models.openai.types import ReasoningEffort, ServiceTier, Verbosity
 from agno.models.response import ModelResponse
 from agno.run.agent import RunOutput
@@ -449,10 +450,7 @@ class OpenAIChat(Model):
 
         except RateLimitError as e:
             log_error(f"Rate limit error from OpenAI API: {str(e)}")
-            try:
-                error_message = e.response.json().get("error", {})
-            except Exception:
-                error_message = e.response.text
+            error_message = error_payload(e.response)
             error_message = (
                 error_message.get("message", "Unknown model error")
                 if isinstance(error_message, dict)
@@ -469,10 +467,7 @@ class OpenAIChat(Model):
             raise ModelProviderError(message=str(e), model_name=self.name, model_id=self.id) from e
         except APIStatusError as e:
             log_error(f"API status error from OpenAI API: {str(e)}")
-            try:
-                error_body = e.response.json().get("error", {})
-            except Exception:
-                error_body = e.response.text
+            error_body = error_payload(e.response)
             error_code = error_body.get("code") if isinstance(error_body, dict) else None
             error_message = (
                 error_body.get("message", "Unknown model error") if isinstance(error_body, dict) else error_body
@@ -539,10 +534,7 @@ class OpenAIChat(Model):
 
         except RateLimitError as e:
             log_error(f"Rate limit error from OpenAI API: {str(e)}")
-            try:
-                error_message = e.response.json().get("error", {})
-            except Exception:
-                error_message = e.response.text
+            error_message = error_payload(e.response)
             error_message = (
                 error_message.get("message", "Unknown model error")
                 if isinstance(error_message, dict)
@@ -559,10 +551,7 @@ class OpenAIChat(Model):
             raise ModelProviderError(message=str(e), model_name=self.name, model_id=self.id) from e
         except APIStatusError as e:
             log_error(f"API status error from OpenAI API: {str(e)}")
-            try:
-                error_body = e.response.json().get("error", {})
-            except Exception:
-                error_body = e.response.text
+            error_body = error_payload(e.response)
             error_code = error_body.get("code") if isinstance(error_body, dict) else None
             error_message = (
                 error_body.get("message", "Unknown model error") if isinstance(error_body, dict) else error_body
@@ -626,10 +615,7 @@ class OpenAIChat(Model):
 
         except RateLimitError as e:
             log_error(f"Rate limit error from OpenAI API: {str(e)}")
-            try:
-                error_message = e.response.json().get("error", {})
-            except Exception:
-                error_message = e.response.text
+            error_message = error_payload(e.response)
             error_message = (
                 error_message.get("message", "Unknown model error")
                 if isinstance(error_message, dict)
@@ -646,10 +632,7 @@ class OpenAIChat(Model):
             raise ModelProviderError(message=str(e), model_name=self.name, model_id=self.id) from e
         except APIStatusError as e:
             log_error(f"API status error from OpenAI API: {str(e)}")
-            try:
-                error_body = e.response.json().get("error", {})
-            except Exception:
-                error_body = e.response.text
+            error_body = error_payload(e.response)
             error_code = error_body.get("code") if isinstance(error_body, dict) else None
             error_message = (
                 error_body.get("message", "Unknown model error") if isinstance(error_body, dict) else error_body
@@ -715,10 +698,7 @@ class OpenAIChat(Model):
 
         except RateLimitError as e:
             log_error(f"Rate limit error from OpenAI API: {str(e)}")
-            try:
-                error_message = e.response.json().get("error", {})
-            except Exception:
-                error_message = e.response.text
+            error_message = error_payload(e.response)
             error_message = (
                 error_message.get("message", "Unknown model error")
                 if isinstance(error_message, dict)
@@ -735,10 +715,7 @@ class OpenAIChat(Model):
             raise ModelProviderError(message=str(e), model_name=self.name, model_id=self.id) from e
         except APIStatusError as e:
             log_error(f"API status error from OpenAI API: {str(e)}")
-            try:
-                error_body = e.response.json().get("error", {})
-            except Exception:
-                error_body = e.response.text
+            error_body = error_payload(e.response)
             error_code = error_body.get("code") if isinstance(error_body, dict) else None
             error_message = (
                 error_body.get("message", "Unknown model error") if isinstance(error_body, dict) else error_body
