@@ -582,7 +582,8 @@ def _get_delegate_task_function(
         if hasattr(member_agent, "add_history_to_context") and member_agent.add_history_to_context:
             history = _get_history_for_member_agent(team, session, member_agent)
             if history:
-                if isinstance(member_agent_task, str):
+                # List input is content blocks; keep them structured instead of dropping the turn
+                if isinstance(member_agent_task, (str, list)):
                     history.append(Message(role="user", content=member_agent_task))
 
         return member_agent_task, history
