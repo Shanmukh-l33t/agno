@@ -763,6 +763,8 @@ def _run(
                         user_id=user_id,
                     )
 
+                if agent.raise_on_error:
+                    raise
                 return run_response
     finally:
         # Cancel background futures on error (wait_for_open_threads handles waiting on success)
@@ -1312,6 +1314,8 @@ def _run_stream(
                     )
 
                 yield run_error
+                if agent.raise_on_error:
+                    raise
                 break
     finally:
         # Cancel background futures on error (wait_for_thread_tasks_stream handles waiting on success)
@@ -1988,6 +1992,8 @@ async def _arun(
                         user_id=user_id,
                     )
 
+                if agent.raise_on_error:
+                    raise
                 return run_response
     finally:
         # Always disconnect connectable tools
@@ -2746,6 +2752,8 @@ async def _arun_stream(
 
                 # Yield the error event
                 yield run_error
+                if agent.raise_on_error:
+                    raise
                 break
     finally:
         # Always disconnect connectable tools
@@ -4133,6 +4141,8 @@ def _continue_run(
                     agent, run_response=run_response, session=session, run_context=run_context, user_id=user_id
                 )
 
+                if agent.raise_on_error:
+                    raise
                 return run_response
     finally:
         # Always disconnect connectable tools
@@ -4471,6 +4481,8 @@ def _continue_run_stream(
                 )
 
                 yield run_error
+                if agent.raise_on_error:
+                    raise
     finally:
         # Always disconnect connectable tools
         disconnect_connectable_tools(agent)
@@ -5524,6 +5536,8 @@ async def _acontinue_run(
                         user_id=user_id,
                     )
 
+                if agent.raise_on_error:
+                    raise
                 return run_response  # type: ignore
 
     finally:
@@ -6213,6 +6227,8 @@ async def _acontinue_run_stream(
 
                 # Yield the error event
                 yield run_error
+                if agent.raise_on_error:
+                    raise
     finally:
         # Always disconnect connectable tools
         disconnect_connectable_tools(agent)
