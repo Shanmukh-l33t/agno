@@ -1,5 +1,15 @@
 # Test Log
 
+### gainflow.py
+
+**Status:** NOT RUN
+
+**Description:** Connects to Gainflow's production Streamable HTTP MCP endpoint through `MCPTools` with bearer authentication and keeps only the `scrape_url` tool with `include_tools`.
+
+**Result:** Offline checks pass: the example imports, builds `StreamableHTTPClientParams` with the bearer header for `https://mcp.gainflow.ai/mcp`, and `include_tools=["scrape_url"]` leaves only `scrape_url` when the session lists other tools. The example passes Python compilation, Ruff lint, and Ruff format checks. A live read was not run because no `GAINFLOW_API_KEY` was provided.
+
+---
+
 ### getyoutubetranscript.py
 
 **Status:** NOT RUN
