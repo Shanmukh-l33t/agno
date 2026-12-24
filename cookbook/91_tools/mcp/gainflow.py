@@ -1,9 +1,9 @@
 """Gainflow MCP Agent - Read a pricing page with one authenticated web tool
 
-Connect an Agno agent to Gainflow's hosted MCP server, which exposes 23 web
-tools, and keep only `scrape_url` in the registry. The example prints the
-registered tool names before it creates the agent, so you can confirm the
-filter without making a model call.
+Connect an Agno agent to Gainflow's hosted MCP server, which exposes web
+scraping, search and monitoring tools, and keep only `scrape_url` in the
+registry. The example prints the registered tool names before it creates the
+agent, so you can confirm the filter without making a model call.
 
 Setup:
 1. Install dependencies: `uv pip install "agno[mcp,openai]"`

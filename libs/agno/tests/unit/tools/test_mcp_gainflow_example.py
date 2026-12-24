@@ -83,6 +83,38 @@ def test_run_agent_passes_filter_and_checks_names(monkeypatch, capsys):
     assert created["called"] is True
 
 
+def test_run_agent_stops_when_unexpected_tools_are_registered(monkeypatch, capsys):
+    example = load_example()
+    messages = []
+    monkeypatch.setenv("GAINFLOW_API_KEY", "test-key")
+
+    class FakeTools:
+        def __init__(self, **kwargs):
+            self.functions = {"scrape_url": object(), "list_plans": object()}
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        def get_functions(self):
+            return self.functions
+
+    class ForbiddenAgent:
+        def __init__(self, **kwargs):
+            raise AssertionError("Agent must not be created with unexpected tools")
+
+    monkeypatch.setattr(example, "MCPTools", FakeTools)
+    monkeypatch.setattr(example, "Agent", ForbiddenAgent)
+    monkeypatch.setattr(example, "log_error", lambda message, **kwargs: messages.append(message))
+
+    asyncio.run(example.run_agent(example.GAINFLOW_PRICING_URL))
+
+    assert "Registered tools: ['list_plans', 'scrape_url']" in capsys.readouterr().out
+    assert messages == ["Expected only scrape_url, got ['list_plans', 'scrape_url']. Check the key's scopes."]
+
+
 def test_run_agent_requires_api_key(monkeypatch):
     example = load_example()
     messages = []
