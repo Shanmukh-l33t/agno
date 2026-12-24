@@ -18,6 +18,24 @@ def _format_csv_row(row: List[str]) -> str:
     return output.getvalue()[: -len("\r\n")]
 
 
+def _dedupe_fieldnames(fieldnames: List[str]) -> List[str]:
+    """Rename repeated CSV headers so DictReader keeps every column."""
+    taken = set(fieldnames)
+    seen = set()
+    deduped: List[str] = []
+    for name in fieldnames:
+        candidate = name
+        if name in seen:
+            index = 2
+            candidate = f"{name}_{index}"
+            while candidate in seen or candidate in taken:
+                index += 1
+                candidate = f"{name}_{index}"
+        seen.add(candidate)
+        deduped.append(candidate)
+    return deduped
+
+
 class CsvTools(Toolkit):
     def __init__(
         self,
@@ -91,7 +109,10 @@ class CsvTools(Toolkit):
             csv_data = []
             _row_limit = self.row_limit if row_limit is None else row_limit
             with open(str(file_path), encoding="utf-8-sig", newline="") as csvfile:
-                reader = csv.DictReader(csvfile)
+                header_reader = csv.reader(csvfile)
+                header = next(header_reader, None)
+                fieldnames = _dedupe_fieldnames(header) if header is not None else None
+                reader = csv.DictReader(csvfile, fieldnames=fieldnames)
                 if _row_limit is not None and _row_limit >= 0:
                     csv_data = list(islice(reader, min(_row_limit, sys.maxsize)))
                 elif _row_limit is not None:

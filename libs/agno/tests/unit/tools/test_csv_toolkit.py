@@ -137,6 +137,36 @@ def test_read_csv_file_reports_unparseable_row_within_row_limit(tmp_path, reques
     assert result == f"Error reading csv: field larger than field limit ({csv.field_size_limit()})"
 
 
+def test_read_csv_file_keeps_duplicate_headers(tmp_path):
+    csv_path = tmp_path / "contacts.csv"
+    csv_path.write_text("name,phone,phone\nAna,555-0101,555-0199\n", encoding="utf-8")
+    tools = CsvTools(csvs=[csv_path], enable_query_csv_file=False)
+
+    rows = json.loads(tools.read_csv_file("contacts"))
+
+    assert rows == [{"name": "Ana", "phone": "555-0101", "phone_2": "555-0199"}]
+
+
+def test_read_csv_file_avoids_renamed_header_collisions(tmp_path):
+    csv_path = tmp_path / "contacts.csv"
+    csv_path.write_text("phone,phone,phone_2\n555-0101,555-0199,555-0200\n", encoding="utf-8")
+    tools = CsvTools(csvs=[csv_path], enable_query_csv_file=False)
+
+    rows = json.loads(tools.read_csv_file("contacts"))
+
+    assert rows == [{"phone": "555-0101", "phone_3": "555-0199", "phone_2": "555-0200"}]
+
+
+def test_read_csv_file_keeps_unnamed_column_header(tmp_path):
+    csv_path = tmp_path / "people.csv"
+    csv_path.write_text("name,\nAna,555\n", encoding="utf-8")
+    tools = CsvTools(csvs=[csv_path], enable_query_csv_file=False)
+
+    rows = json.loads(tools.read_csv_file("people"))
+
+    assert rows == [{"name": "Ana", "": "555"}]
+
+
 def test_read_csv_file_preserves_non_ascii_content(tmp_path):
     csv_path = tmp_path / "people.csv"
     csv_path.write_text("name,city\nJosé,São Paulo\n李雷,北京\n", encoding="utf-8")
