@@ -175,3 +175,13 @@ def test_web_search_non_positive_limit_returns_error(mock_client):
 
     assert json.loads(result) == {"error": "max_results must be at least 1"}
     client.quick_search.assert_not_called()
+
+
+def test_web_search_rejects_max_results_above_100(mock_client):
+    client, _ = mock_client
+    tools = make_tools()
+
+    result = tools.web_search("query", max_results=101)
+
+    assert json.loads(result) == {"error": "max_results must be at most 100"}
+    client.quick_search.assert_not_called()

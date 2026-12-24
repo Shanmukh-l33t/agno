@@ -45,7 +45,7 @@ class SerpentTools(Toolkit):
         Args:
             query (str): The search query.
             country (str): Two-letter country code for localized results. Default is "us".
-            max_results (int): Maximum number of results to return. Default is 5.
+            max_results (int): Maximum number of results to return, between 1 and 100. Default is 5.
 
         Returns:
             str: A JSON list of results, each with title, link and snippet keys. An empty
@@ -56,6 +56,8 @@ class SerpentTools(Toolkit):
             return json.dumps({"error": "Please provide a query to search for"})
         if max_results < 1:
             return json.dumps({"error": "max_results must be at least 1"})
+        if max_results > 100:
+            return json.dumps({"error": "max_results must be at most 100"})
 
         log_debug(f"Searching Serpent for: {query} (country={country}, max_results={max_results})")
         try:
