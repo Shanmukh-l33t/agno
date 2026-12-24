@@ -189,6 +189,7 @@ salesforce = ["simple-salesforce"]
 scavio = ["scavio>=0.4.0"]
 scrapegraph = ["scrapegraph-py>=2.0.0"]
 seltz = ["seltz>=0.2.0"]
+serpent = ["serpent-api>=1.1.0"]
 superserve = ["superserve"]
 tavily = ["tavily-python>=0.7.9"]
 telegram = ["pyTelegramBotAPI>=4.32.0", "aiohttp"]
@@ -367,6 +368,7 @@ tools = [
   "agno[scavio]",
   "agno[scrapegraph]",
   "agno[seltz]",
+  "agno[serpent]",
   "agno[superserve]",
   "agno[tavily]",
   "agno[telegram]",
@@ -702,6 +704,7 @@ module = [
   "scrapegraph_py.*",
   "sentence_transformers.*",
   "serpapi.*",
+  "serpent_api.*",
   "setuptools.*",
   "simplejson.*",
   "slack_bolt.*",
